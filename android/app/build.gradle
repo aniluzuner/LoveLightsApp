@@ -50,6 +50,9 @@ react {
     //   The list of flags to pass to the Hermes compiler. By default is "-O", "-output-source-map"
     // hermesFlags = ["-O", "-output-source-map"]
 
+    // hermesCommand = "C:\\repos\\LoveLightsApp\\node_modules\\react-native\\node_modules\\hermes-compiler\\hermesc\\win64-bin\\hermesc.exe"
+    // hermesCommand = "C:\\repos\\LoveLightsApp\\node_modules\\hermes-compiler\\hermesc\\win64-bin\\hermesc.exe"
+    
     /* Autolinking */
     autolinkLibrariesWithApp()
 }
@@ -98,9 +101,8 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.debug 
+            
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
