@@ -23,12 +23,13 @@ interface SetupScreenProps {
 }
 
 const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) => {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [networks, setNetworks] = useState<Network[]>([]);
   const [selectedNetwork, setSelectedNetwork] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [apName, setApName] = useState<string>('');
+  const [mdnsId, setMdnsId] = useState<string>('');
   
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -113,7 +114,8 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
     
     setIsProcessing(true);
 
-    const mdnsId = apName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'lovelights';
+    const id = apName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'lovelights';
+    setMdnsId(id);
 
     const details: Record<string, string> = {
       'CS0': selectedNetwork,
@@ -123,9 +125,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
       'GW00': '0','GW01': '0','GW02': '0','GW03': '0',
       'SN00': '255','SN01': '255','SN02': '255','SN03': '0',
       'D0': '0','D1': '0','D2': '0','D3': '0',
-      'CM': mdnsId,
-      'AS': '',
-      'AP': '',
+      'CM': id,
       'AC': '1',
       'AB': '0'
     };
@@ -141,11 +141,8 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
         body: formBody
       });
 
-      Alert.alert(
-        "Kurulum Tamamlandı",
-        "Cihaz ev ağınıza bağlanıyor. Lütfen telefonunuzu normal WiFi ağınıza geri bağlayın.",
-        [{ text: "Tamam", onPress: () => onSetupComplete({ id: mdnsId, name: apName }) }]
-      );
+      setStep(4);
+      setIsProcessing(false);
     } catch (error) {
       Alert.alert("Hata", "Bilgiler cihaza iletilemedi.");
       setIsProcessing(false);
@@ -159,7 +156,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
       {step === 1 && (
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#ff0000" style={{ marginBottom: 20 }} />
-          <Text style={styles.info}>Lütfen telefonunuzun WiFi ayarlarından eklemek istediğiniz LoveLights cihazının ağına bağlanın.</Text>
+          <Text style={styles.info}>Lütfen eklemek istediğiniz LoveLights cihazının WiFi ağına bağlanın.</Text>
           <Text style={styles.subInfo}>Uygulama bağlantıyı otomatik olarak algılayacaktır...</Text>
           
           <TouchableOpacity style={[styles.button, styles.wifiButton]} onPress={openWiFiSettings}>
@@ -175,7 +172,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
       {step === 2 && (
         <View style={{ flex: 1 }}>
           <Text style={styles.info}>Cihaz Bulundu: {apName}</Text>
-          <Text style={styles.subInfo}>Cihazın bağlanacağı ev ağınızı seçin:</Text>
+          <Text style={styles.subInfo}>Cihazın bağlanacağı lokal WiFi ağını seçin:</Text>
           {isProcessing ? (
             <ActivityIndicator size="large" color="#ff0000" style={{ marginTop: 20 }} />
           ) : (
@@ -211,6 +208,21 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
           </TouchableOpacity>
           <TouchableOpacity style={[styles.button, styles.backButton]} onPress={() => setStep(2)}>
             <Text style={styles.buttonText}>Farklı Ağ Seç</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {step === 4 && (
+        <View style={styles.center}>
+          <Text style={styles.info}>✅ Kurulum Tamamlandı!</Text>
+          <Text style={styles.subInfo}>
+            Şimdi telefonunuzu lokal WiFi ağınıza geri bağlayın.
+          </Text>
+          <TouchableOpacity style={[styles.button, styles.wifiButton]} onPress={openWiFiSettings}>
+            <Text style={styles.buttonText}>WiFi Ayarlarını Aç</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.button} onPress={() => onSetupComplete({ id: mdnsId, name: apName })}>
+            <Text style={styles.buttonText}>Tamam</Text>
           </TouchableOpacity>
         </View>
       )}
