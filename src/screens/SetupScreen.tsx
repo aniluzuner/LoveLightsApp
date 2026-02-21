@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, FlatList, TextInput, ActivityIndicator, StyleSheet, Alert, Linking, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, TextInput, Image, ActivityIndicator, StyleSheet, Alert, Linking, Platform } from 'react-native';
 
 interface Network {
   ssid: string;
@@ -155,7 +155,9 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
       
       {step === 1 && (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#ff0000" style={{ marginBottom: 20 }} />
+          {/*<ActivityIndicator size="large" color="#ff0000" style={{ marginTop: 20 }} />*/}
+          <Image source={require('./assets/images/loading.gif')} style={{ width: '50%', aspectRatio: 1100/320 }}/>
+
           <Text style={styles.info}>Lütfen eklemek istediğiniz LoveLights cihazının WiFi ağına bağlanın.</Text>
           <Text style={styles.subInfo}>Uygulama bağlantıyı otomatik olarak algılayacaktır...</Text>
           
@@ -174,7 +176,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
           <Text style={styles.info}>Cihaz Bulundu: {apName}</Text>
           <Text style={styles.subInfo}>Cihazın bağlanacağı lokal WiFi ağını seçin:</Text>
           {isProcessing ? (
-            <ActivityIndicator size="large" color="#ff0000" style={{ marginTop: 20 }} />
+            <Image source={require('./assets/images/loading.gif')} style={{ width: '50%', aspectRatio: 1100/320 }}/>
           ) : (
             <FlatList
               data={networks}
