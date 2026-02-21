@@ -156,7 +156,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
       {step === 1 && (
         <View style={styles.center}>
           {/*<ActivityIndicator size="large" color="#ff0000" style={{ marginTop: 20 }} />*/}
-          <Image source={require('../../assets/images/loading.gif')} style={{ width: '50%', aspectRatio: 1100/320 }}/>
+          <Image source={require('../../assets/images/loading.gif')} style={{ width: 220, height: 64 }}/>
 
           <Text style={styles.info}>Lütfen eklemek istediğiniz LoveLights cihazının WiFi ağına bağlanın.</Text>
           <Text style={styles.subInfo}>Uygulama bağlantıyı otomatik olarak algılayacaktır...</Text>
@@ -176,7 +176,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
           <Text style={styles.info}>Cihaz Bulundu: {apName}</Text>
           <Text style={styles.subInfo}>Cihazın bağlanacağı lokal WiFi ağını seçin:</Text>
           {isProcessing ? (
-            <Image source={require('../../assets/images/loading.gif')} style={{ width: '50%', aspectRatio: 1100/320 }}/>
+            <Image source={require('../../assets/images/loading.gif')} style={{ width: 220, height: 64 }}/>
           ) : (
             <FlatList
               data={networks}

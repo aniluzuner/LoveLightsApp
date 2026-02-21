@@ -121,5 +121,5 @@ dependencies {
         implementation jscFlavor
     }
 
-    implementation 'com.facebook.fresco:animated-gif:2.6.0'
+    implementation("com.facebook.fresco:animated-gif")
 }
