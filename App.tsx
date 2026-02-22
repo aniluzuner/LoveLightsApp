@@ -11,6 +11,7 @@ const App = () => {
   const [devices, setDevices] = useState<DeviceData[]>([]);
   const [currentScreen, setCurrentScreen] = useState<ScreenState>('list');
   const [selectedDevice, setSelectedDevice] = useState<DeviceData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     loadDevices();
@@ -24,6 +25,8 @@ const App = () => {
       }
     } catch (error) {
       console.error("Cihazlar yüklenirken hata oluştu:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -108,7 +111,7 @@ const App = () => {
         </TouchableOpacity>
       </View>
 
-      {devices.length === 0 ? (
+      {isLoading ? null : devices.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyText}>Henüz eklenmiş bir cihaz yok.</Text>
           <Text style={styles.emptySubText}>Sağ üstteki butondan yeni bir cihaz ekleyebilirsiniz.</Text>
