@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
+    <!-- LoveLights firmware is served over HTTP on the local network. -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">4.3.2.1</domain>
     </domain-config>
-    <base-config cleartextTrafficPermitted="true"/>
 </network-security-config>
