@@ -31,7 +31,19 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
   const [apName, setApName] = useState<string>('');
   const [mdnsId, setMdnsId] = useState<string>('');
   
-  const pollingRef = useRef<NodeJS.Timeout | null>(null);
+  const pollingRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scanTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      stopPolling();
+      scanTimersRef.current.forEach(clearTimeout);
+      scanTimersRef.current = [];
+    };
+  }, []);
 
   useEffect(() => {
     if (step === 1) {
@@ -41,7 +53,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
   }, [step]);
 
   const stopPolling = () => {
-    if (pollingRef.current) clearTimeout(pollingRef.current);
+    if (pollingRef.current) { clearTimeout(pollingRef.current); pollingRef.current = null; }
   };
 
   const openWiFiSettings = () => {
@@ -67,11 +79,13 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
         const deviceName = data.name || "LoveLights";
         
         setApName(deviceName);
-        scanNetworks(10);
         setStep(2);
+        void scanNetworks(10);
         return;
       }
+      if (mountedRef.current) pollingRef.current = setTimeout(startPollingDevice, 3000);
     } catch (error) {
+      if (!mountedRef.current) return;
       pollingRef.current = setTimeout(startPollingDevice, 3000);
     }
   };
@@ -80,6 +94,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
     setIsProcessing(true);
     try {
       const response = await fetch('http://4.3.2.1/json/net');
+      if (!response.ok) throw new Error(`Network scan failed: ${response.status}`);
       const data = (await response.json()) as LoveLightsNetworkResponse;
 
       if (data.networks && data.networks.length > 0) {
@@ -90,18 +105,21 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
             return acc;
           }, []);
         
+        if (!mountedRef.current) return;
         setNetworks(processedNetworks);
         setIsProcessing(false);
       } else if (retries > 0) {
-        setTimeout(() => scanNetworks(retries - 1), 1000);
+        scanTimersRef.current.push(setTimeout(() => { if (mountedRef.current) void scanNetworks(retries - 1); }, 1000));
       } else {
+        if (!mountedRef.current) return;
         setIsProcessing(false);
         Alert.alert("Uyarı", "Çevrede WiFi ağı bulunamadı.");
       }
     } catch (error) {
       if (retries > 0) {
-        setTimeout(() => scanNetworks(retries - 1), 1000);
+        scanTimersRef.current.push(setTimeout(() => { if (mountedRef.current) void scanNetworks(retries - 1); }, 1000));
       } else {
+        if (!mountedRef.current) return;
         setIsProcessing(false);
         Alert.alert("Hata", "Ağlar taranamadı. Lütfen cihaz bağlantınızı kontrol edin.");
       }
@@ -135,16 +153,18 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
       .join('&');
 
     try {
-      await fetch('http://4.3.2.1/settings/wifi', {
+      const response = await fetch('http://4.3.2.1/settings/wifi', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
         body: formBody
       });
-
+      if (!response.ok) throw new Error(`WiFi settings rejected: ${response.status}`);
+      if (!mountedRef.current) return;
       setStep(4);
       setIsProcessing(false);
     } catch (error) {
-      Alert.alert("Hata", "Bilgiler cihaza iletilemedi.");
+      if (!mountedRef.current) return;
+      Alert.alert("Hata", "WiFi bilgileri cihaza iletilemedi. Lütfen tekrar deneyin.");
       setIsProcessing(false);
     }
   };
@@ -215,9 +235,9 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onSetupComplete, onCancel }) 
 
       {step === 4 && (
         <View style={styles.center}>
-          <Text style={styles.info}>✅ Kurulum Tamamlandı!</Text>
+          <Text style={styles.info}>✅ WiFi bilgileri gönderildi</Text>
           <Text style={styles.subInfo}>
-            Şimdi telefonunuzu lokal WiFi ağınıza geri bağlayın.
+            Cihaz yeniden başlayabilir. Telefonunuzu seçtiğiniz WiFi ağına bağlayıp cihazın erişilebilir olduğunu kontrol edin. Şifre doğrulaması henüz yapılmadı.
           </Text>
           <TouchableOpacity style={[styles.button, styles.wifiButton]} onPress={openWiFiSettings}>
             <Text style={styles.buttonText}>WiFi Ayarlarını Aç</Text>
