@@ -1,97 +1,125 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# LoveLightsApp
 
-# Getting Started
+A React Native application built with TypeScript for discovering, setting up, and controlling Wi-Fi LED devices based on ESP hardware and WLED-compatible interfaces.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+LoveLightsApp is designed to make connecting to a local LED controller straightforward: configure the device's Wi-Fi connection, discover it on the local network, and open its control interface from the mobile app.
 
-## Step 1: Start Metro
+> **Project direction:** The current focus is ESP/WLED-style LED controllers. A broader IoT discovery and control platform—with support for additional protocols and device types—is a future development goal, not a claim of current universal compatibility.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Features
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- Wi-Fi setup flow for supported LED controllers
+- Local-network device discovery using mDNS / Zeroconf
+- Device connection status checks
+- WebView-based access to the device's control interface
+- Saved device information for easier access
+- React Native and TypeScript codebase
+- Android and iOS project configuration
 
-```sh
-# Using npm
+Feature availability may vary by platform and by the firmware running on the target device.
+
+## Technology
+
+- React Native
+- TypeScript
+- React Native WebView
+- AsyncStorage
+- Zeroconf / mDNS discovery
+- Native Android and iOS project configuration
+
+## Requirements
+
+Install the following tools before building:
+
+- Node.js (use a version compatible with the project's React Native dependencies)
+- npm
+- Android Studio and Android SDK for Android builds
+- Xcode and CocoaPods for iOS builds (macOS required)
+- A supported ESP/WLED-style LED controller on a local Wi-Fi network for device testing
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone <repository-url>
+cd LoveLightsApp
+```
+
+Replace `<repository-url>` with the URL of your Git repository.
+
+### 2. Install JavaScript dependencies
+
+```bash
+npm ci
+```
+
+If the repository does not contain a `package-lock.json`, use `npm install` instead.
+
+### 3. Start Metro
+
+```bash
 npm start
-
-# OR using Yarn
-yarn start
 ```
 
-## Step 2: Build and run your app
+### 4. Run on Android
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+In another terminal:
 
-### Android
-
-```sh
-# Using npm
+```bash
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+You can also open the `android` directory in Android Studio and build or run the app from there.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+### 5. Run on iOS
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+On macOS:
 
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+```bash
+cd ios
+pod install
+cd ..
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## Device Setup and Connection
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+1. Power on a compatible LED controller.
+2. Follow the app's setup flow to connect to the controller's setup access point, if required by its firmware.
+3. Provide the Wi-Fi network details requested by the app.
+4. Ensure the controller and phone are connected to the same local network.
+5. Use the app's device discovery and control screen to locate and open the controller.
 
-## Step 3: Modify your app
+The exact setup behavior depends on the firmware and network configuration of the device.
 
-Now that you have successfully run the app, let's make changes!
+## Development Checks
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+Run TypeScript checking:
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+```bash
+npx tsc --noEmit
+```
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+Run tests:
 
-## Congratulations! :tada:
+```bash
+npm test
+```
 
-You've successfully run and modified your React Native App. :partying_face:
+Build and run the Android app using the project's configured React Native workflow. Native discovery, local-network permissions, and device connectivity should also be tested on physical devices.
 
-### Now what?
+## Contributing
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+Contributions, bug reports, and feature suggestions are welcome.
 
-# Troubleshooting
+When submitting changes:
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+1. Keep platform-specific behavior documented.
+2. Test on a physical device where native networking or discovery is involved.
+3. Run the available TypeScript checks and tests.
+4. Avoid committing credentials, signing keys, or private configuration.
 
-# Learn More
+## License
 
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+No license has been specified yet. Until a license is added to the repository, all rights remain with the copyright holder and reuse should not be assumed to be permitted.
