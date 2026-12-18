@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { SafeAreaView, View, Text, TouchableOpacity, FlatList, StyleSheet, Alert, StatusBar } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, FlatList, StyleSheet, Alert, StatusBar, BackHandler } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import SetupScreen, { DeviceData } from './src/screens/SetupScreen';
@@ -16,6 +16,22 @@ const App = () => {
   useEffect(() => {
     loadDevices();
   }, []);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (currentScreen === 'control') {
+        setSelectedDevice(null);
+        setCurrentScreen('list');
+        return true;
+      }
+      if (currentScreen === 'setup') {
+        setCurrentScreen('list');
+        return true;
+      }
+      return false;
+    });
+    return () => subscription.remove();
+  }, [currentScreen]);
 
   const loadDevices = async () => {
     try {
@@ -39,15 +55,14 @@ const App = () => {
   };
 
   const handleSetupComplete = (newDevice: DeviceData) => {
-    const exists = devices.find(d => d.id === newDevice.id);
-    let updatedDevices = devices;
-    
-    if (!exists) {
-      updatedDevices = [...devices, newDevice];
-      setDevices(updatedDevices);
-      saveDevices(updatedDevices);
-    }
-    
+    setDevices(previous => {
+      const exists = previous.some(device => device.id === newDevice.id);
+      const updated = exists
+        ? previous.map(device => device.id === newDevice.id ? { ...device, ...newDevice } : device)
+        : [...previous, newDevice];
+      void saveDevices(updated);
+      return updated;
+    });
     setCurrentScreen('list');
   };
 
@@ -90,8 +105,16 @@ const App = () => {
   if (currentScreen === 'control' && selectedDevice) {
     return (
       <SafeAreaView style={styles.container}>
-        <ControlScreen 
-          device={selectedDevice} 
+        <ControlScreen
+          device={selectedDevice}
+          onIpResolved={(ip) => {
+            setDevices(previous => {
+              const updated = previous.map(item => item.id === selectedDevice.id ? { ...item, ip } : item);
+              void saveDevices(updated);
+              return updated;
+            });
+            setSelectedDevice(previous => previous ? { ...previous, ip } : previous);
+          }} 
           onBack={() => {
             setSelectedDevice(null);
             setCurrentScreen('list');
