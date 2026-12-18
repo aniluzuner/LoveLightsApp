@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { View, Text, ActivityIndicator, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, ActivityIndicator, TouchableOpacity, StyleSheet, BackHandler } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import Zeroconf from 'react-native-zeroconf';
 import { DeviceData } from './SetupScreen';
@@ -10,26 +11,33 @@ const PING_INTERVAL = 5000;
 interface ControlScreenProps {
   device: DeviceData;
   onBack: () => void;
+  onIpResolved?: (ip: string) => void;
 }
 
-const ControlScreen: React.FC<ControlScreenProps> = ({ device, onBack }) => {
+const ControlScreen: React.FC<ControlScreenProps> = ({ device, onBack, onIpResolved }) => {
   const [deviceIp, setDeviceIp] = useState<string | null>(device.ip || null);
   const [isScanning, setIsScanning] = useState<boolean>(!device.ip);
   const [isDisconnected, setIsDisconnected] = useState<boolean>(false);
 
-  const pingRef = useRef<NodeJS.Timeout | null>(null);
+  const pingRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const failuresRef = useRef(0);
   const isMounted = useRef<boolean>(true);
 
   useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      onBack();
+      return true;
+    });
     isMounted.current = true;
     return () => {
       isMounted.current = false;
+      subscription.remove();
       stopPing();
     };
   }, []);
 
   useEffect(() => {
-    let timeoutId: NodeJS.Timeout;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
     if (!device.ip) {
       startMdnsScan();
       timeoutId = setTimeout(() => {
@@ -70,13 +78,16 @@ const ControlScreen: React.FC<ControlScreenProps> = ({ device, onBack }) => {
 
         if (!isMounted.current) return;
         if (response.ok) {
+          failuresRef.current = 0;
           setIsDisconnected(false);
         } else {
-          setIsDisconnected(true);
+          failuresRef.current += 1;
+          if (failuresRef.current >= 3) setIsDisconnected(true);
         }
       } catch {
         if (!isMounted.current) return;
-        setIsDisconnected(true);
+        failuresRef.current += 1;
+        if (failuresRef.current >= 3) setIsDisconnected(true);
       }
     }, PING_INTERVAL);
   };
@@ -87,11 +98,12 @@ const ControlScreen: React.FC<ControlScreenProps> = ({ device, onBack }) => {
     zeroconf.removeAllListeners('resolved');
 
     zeroconf.on('resolved', async (service) => {
-      if (service.name.toLowerCase().includes(device.id.toLowerCase())) {
+      if (service.name.toLowerCase().replace(/\.local$/, '') === device.id.toLowerCase().replace(/\.local$/, '')) {
         if (service.addresses && service.addresses.length > 0) {
           const ipv4 = service.addresses.find(ip => ip.includes('.'));
           const foundIp = ipv4 || service.addresses[0];
           setDeviceIp(foundIp);
+          onIpResolved?.(foundIp);
           setIsScanning(false);
           zeroconf.stop();
         }
@@ -129,6 +141,8 @@ const ControlScreen: React.FC<ControlScreenProps> = ({ device, onBack }) => {
       <WebView
         source={{ uri: `http://${deviceIp}/?sliders` }}
         style={{ flex: 1 }}
+        onError={() => setIsDisconnected(true)}
+        onHttpError={() => setIsDisconnected(true)}
       />
 
       {isDisconnected && (
@@ -143,9 +157,11 @@ const ControlScreen: React.FC<ControlScreenProps> = ({ device, onBack }) => {
         </View>
       )}
 
+      <SafeAreaView pointerEvents="box-none" style={styles.safeBackArea}>
       <TouchableOpacity style={styles.floatingButton} onPress={onBack}>
         <Text style={styles.floatingText}>Geri</Text>
       </TouchableOpacity>
+      </SafeAreaView>
     </View>
   );
 };
@@ -156,7 +172,8 @@ const styles = StyleSheet.create({
   button: { backgroundColor: '#ff0000', padding: 15, borderRadius: 8, width: '80%', alignItems: 'center', marginTop: 20 },
   backButton: { backgroundColor: '#333' },
   buttonText: { color: 'white', fontWeight: 'bold', fontSize: 16 },
-  floatingButton: { position: 'absolute', top: 40, left: 10, backgroundColor: '#333', padding: 10, borderRadius: 20 },
+  safeBackArea: { position: 'absolute', top: 0, left: 0, right: 0 },
+  floatingButton: { position: 'absolute', top: 8, left: 10, backgroundColor: '#333', padding: 10, borderRadius: 20 },
   floatingText: { color: 'white', fontSize: 12, fontWeight: 'bold' },
   overlay: {
     ...StyleSheet.absoluteFillObject,
