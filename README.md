@@ -101,11 +101,23 @@ Run TypeScript checking:
 npx tsc --noEmit
 ```
 
-Run tests:
+Run unit and component tests (Jest and React Native Testing Library):
 
 ```bash
 npm test
 ```
+
+Run end-to-end tests (Playwright). By default these run against a local mock device that implements the controller's HTTP API. To run them against real hardware, set the device address first:
+
+```bash
+npx playwright install chromium   # first run only
+npm run test:e2e
+
+# Against a real controller (read-only checks; Wi-Fi provisioning tests are skipped)
+LOVELIGHTS_DEVICE_URL=http://192.168.1.50 npm run test:e2e
+```
+
+Tests run automatically on pushes to `main` and on pull requests via `.github/workflows/test.yml`.
 
 Build and run the Android app using the project's configured React Native workflow. Native discovery, local-network permissions, and device connectivity should also be tested on physical devices.
 
