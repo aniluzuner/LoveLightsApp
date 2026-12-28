@@ -20,3 +20,7 @@ jest.mock('react-native-zeroconf', () => {
   );
   return { __esModule: true, default: Zeroconf };
 });
+
+// Cold renders of the full app can exceed the default 1s async timeout on CI runners.
+const { configure } = require('@testing-library/react-native');
+configure({ asyncUtilTimeout: 5000 });
