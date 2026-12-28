@@ -32,7 +32,7 @@ function mockDevice(routes: Record<string, (init?: RequestInit) => unknown>) {
     if (!route) throw new Error(`Unexpected request: ${url}`);
     return route(init);
   });
-  global.fetch = fetchMock as unknown as typeof fetch;
+  globalThis.fetch = fetchMock as unknown as typeof fetch;
   return fetchMock;
 }
 

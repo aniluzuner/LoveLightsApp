@@ -15,7 +15,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   jest.clearAllMocks();
   // Setup screen polls the device access point; keep it unreachable by default.
-  global.fetch = jest.fn(() => Promise.reject(new Error('offline'))) as unknown as typeof fetch;
+  globalThis.fetch = jest.fn(() => Promise.reject(new Error('offline'))) as unknown as typeof fetch;
 });
 
 describe('App device list', () => {
